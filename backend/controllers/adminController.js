@@ -449,11 +449,32 @@ export const getMongoDocuments = async (req, res) => {
     // Map fields and BSON types dynamically
     const priorityFields = [
       '_id', 'orderId', 'invoiceNumber', 'customerName', 'customerMobile', 'customerEmail',
+      'productName', 'quantity', 'productPrice', 'itemsSummary',
       'totalAmount', 'orderStatus', 'status', 'paymentMethod', 'createdAt',
       'title', 'name', 'price', 'code', 'discount', 'role', 'mobile', 'email'
     ];
 
+    // Ensure productName, quantity, and productPrice are populated on orders
+    if (collectionName === 'orders') {
+      documents.forEach(doc => {
+        if (!doc.productName && doc.items && doc.items.length > 0) {
+          doc.productName = doc.items.map(i => i.productName).filter(Boolean).join(', ') || 'Voraeclat Product';
+        }
+        if (!doc.quantity && doc.items && doc.items.length > 0) {
+          doc.quantity = doc.items.reduce((s, i) => s + (Number(i.quantity) || 1), 0);
+        }
+        if (!doc.productPrice && doc.items && doc.items.length > 0) {
+          doc.productPrice = Number(doc.items[0]?.price) || doc.totalAmount || 0;
+        }
+      });
+    }
+
     const fieldMap = new Map();
+    if (collectionName === 'orders') {
+      fieldMap.set('productName', 'String');
+      fieldMap.set('quantity', 'Number');
+      fieldMap.set('productPrice', 'Number');
+    }
     documents.forEach(doc => {
       Object.keys(doc).forEach(key => {
         if (!fieldMap.has(key)) {

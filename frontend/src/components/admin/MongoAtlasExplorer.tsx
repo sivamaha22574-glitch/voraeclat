@@ -117,8 +117,17 @@ export const MongoAtlasExplorer: React.FC<MongoAtlasExplorerProps> = ({ onNotify
       if (res.ok) {
         const data = await res.json();
         if (data.success) {
+          let fetchedFields = data.fields || [];
+          if (selectedCollection === 'orders') {
+            if (!fetchedFields.some((f: any) => f.name === 'productName')) {
+              fetchedFields.splice(6, 0, { name: 'productName', type: 'String' });
+            }
+            if (!fetchedFields.some((f: any) => f.name === 'quantity')) {
+              fetchedFields.splice(7, 0, { name: 'quantity', type: 'Number' });
+            }
+          }
           setDocuments(data.documents || []);
-          setFields(data.fields || []);
+          setFields(fetchedFields);
           setTotalDocs(data.total || 0);
           setTotalPages(data.totalPages || 1);
         }
@@ -213,6 +222,16 @@ export const MongoAtlasExplorer: React.FC<MongoAtlasExplorerProps> = ({ onNotify
           ObjectId('{idStr}')
         </span>
       );
+    }
+
+    if (fieldName === 'productName') {
+      const name = value || (doc.items && doc.items.length > 0 ? doc.items.map((i: any) => i.productName).join(', ') : 'Voraeclat Product');
+      return <span className="font-medium text-emerald-900 font-sans whitespace-normal max-w-xs block">"{name}"</span>;
+    }
+
+    if (fieldName === 'quantity' || fieldName === 'qty') {
+      const q = value !== undefined ? value : (doc.items ? doc.items.reduce((s: number, i: any) => s + (Number(i.quantity) || 1), 0) : 1);
+      return <span className="font-mono font-bold text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded border border-amber-300">{q}</span>;
     }
 
     if (typeof value === 'boolean') {

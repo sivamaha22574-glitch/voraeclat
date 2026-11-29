@@ -61,6 +61,10 @@ const orderSchema = new mongoose.Schema({
 
   // Items
   items: [orderItemSchema],
+  productName: { type: String, default: 'Voraeclat Product' },
+  quantity: { type: Number, default: 1 },
+  productPrice: { type: Number, default: 0 },
+  itemsSummary: { type: String },
 
   // 2. Billing & Financial Breakdown
   subTotal: { type: Number, required: true },
