@@ -5,7 +5,11 @@ import {
   updateAdmin,
   getAdminUsers,
   createAdminUser,
-  deleteAdminUser
+  deleteAdminUser,
+  getMongoCollections,
+  getMongoDocuments,
+  updateMongoDocument,
+  deleteMongoDocument
 } from '../controllers/adminController.js';
 
 const router = express.Router();
@@ -17,5 +21,11 @@ router.route('/users')
   .get(getAdminUsers)
   .post(createAdminUser);
 router.delete('/users/:id', deleteAdminUser);
+
+// MongoDB Atlas Data Explorer Routes
+router.get('/mongo/collections', getMongoCollections);
+router.get('/mongo/documents', getMongoDocuments);
+router.put('/mongo/documents/:collection/:id', updateMongoDocument);
+router.delete('/mongo/documents/:collection/:id', deleteMongoDocument);
 
 export default router;

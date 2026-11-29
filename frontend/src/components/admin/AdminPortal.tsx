@@ -27,6 +27,7 @@ import {
   X,
   Trash2,
   ShieldAlert,
+  Database,
 } from 'lucide-react';
 import { VoraeclatLogo } from '../VoraeclatLogo';
 import { AdDashboardTab } from './AdDashboardTab';
@@ -36,6 +37,7 @@ import { ProductsManagerTab } from './ProductsManagerTab';
 import { FranchiseLeadsTab } from './FranchiseLeadsTab';
 import { CustomerDirectoryTab } from './CustomerDirectoryTab';
 import { AdminCredentialsTab } from './AdminCredentialsTab';
+import { MongoAtlasExplorer } from './MongoAtlasExplorer';
 import {
   verifyAdminCredentials,
   updateAdminCredentialsInMongo,
@@ -74,7 +76,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   });
 
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'ads' | 'orders' | 'products' | 'franchise' | 'customers' | 'security'
+    'overview' | 'ads' | 'orders' | 'products' | 'franchise' | 'customers' | 'security' | 'mongo'
   >('ads');
 
   const [adminUsername, setAdminUsername] = useState(() => {
@@ -306,7 +308,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   // Check URL hash if specific tab is requested
   useEffect(() => {
     const hash = window.location.hash.toLowerCase();
-    if (hash.includes('ads') || hash.includes('ad-dashboard') || hash.includes('campaigns')) {
+    if (hash.includes('mongo') || hash.includes('atlas') || hash.includes('database')) {
+      setActiveTab('mongo');
+    } else if (hash.includes('ads') || hash.includes('ad-dashboard') || hash.includes('campaigns')) {
       setActiveTab('ads');
     } else if (hash.includes('orders')) {
       setActiveTab('orders');
@@ -1068,6 +1072,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   Delete & Manage
                 </span>
               </button>
+
+              <button
+                onClick={() => setActiveTab('mongo')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${activeTab === 'mongo'
+                  ? 'bg-[#00ed64] text-slate-950 font-black shadow-md scale-102'
+                  : 'text-emerald-400 hover:text-white hover:bg-slate-800/60'
+                  }`}
+              >
+                <Database className="w-3.5 h-3.5 text-[#00ed64]" />
+                <span>MongoDB Atlas Explorer</span>
+                <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-slate-900 text-[#00ed64] font-mono border border-emerald-500/30 font-bold">
+                  Table View
+                </span>
+              </button>
             </div>
           </div>
       </header>
@@ -1089,7 +1107,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             orders={orders}
             onNavigateTab={(tab) =>
               setActiveTab(
-                tab as 'overview' | 'ads' | 'orders' | 'products' | 'franchise' | 'customers' | 'security'
+                tab as 'overview' | 'ads' | 'orders' | 'products' | 'franchise' | 'customers' | 'security' | 'mongo'
               )
             }
             onOpenStore={onBackToStore}
@@ -1139,6 +1157,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             onLogout={handleLogout}
           />
         )}
+
+        {activeTab === 'mongo' && (
+          <div className="space-y-4">
+            <MongoAtlasExplorer onNotify={showToast} />
+          </div>
+        )}
       </main>
 
       {/* Admin Portal Footer */}
@@ -1165,6 +1189,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <span>&bull;</span>
             <button onClick={() => setActiveTab('security')} className="hover:text-amber-400 transition-colors">
               Credentials & Security
+            </button>
+            <span>&bull;</span>
+            <button onClick={() => setActiveTab('mongo')} className="text-emerald-400 hover:text-[#00ed64] transition-colors font-semibold">
+              MongoDB Atlas Explorer
             </button>
           </div>
         </div>

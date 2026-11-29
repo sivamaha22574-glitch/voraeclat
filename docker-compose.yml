@@ -7,6 +7,8 @@ services:
     container_name: voraeclat-mongodb
     restart: unless-stopped
     command: mongod --wiredTigerCacheSizeGB 0.5
+    ports:
+      - "127.0.0.1:27017:27017"
     volumes:
       - voraeclat_mongodb_data:/data/db
       - voraeclat_mongodb_config:/data/configdb
