@@ -2,24 +2,15 @@ import { Client } from 'ssh2';
 
 const conn = new Client();
 conn.on('ready', () => {
-  const cmd = `
-    echo "=== HTML BUNDLE CHECK ==="
-    curl -s http://127.0.0.1:5001/ | grep -o 'index-[^"]*\\.js'
-
-    echo "=== PRODUCT MODAL GIFT BOX TEXT CHECK ==="
-    curl -s http://127.0.0.1:5001/assets/ProductModal-ClBzv8xe.js | grep -o 'Add a [^"]*Gift Box' || echo "Check done"
-
-    echo "=== CHECK FOR ANY HAY IN FRONTEND ASSETS ==="
-    grep -i "Add a HAY" /home/saravanan/kids/backend/public/assets/*.js || echo "No HAY gift box found!"
-  `;
-
+  const cmd = `docker exec voraeclat-mongodb mongosh voraeclat --eval 'print(JSON.stringify(db.orders.findOne({ orderId: "VOR-386703" }), null, 2))'`;
   conn.exec(cmd, (err, stream) => {
     if (err) throw err;
-    stream.on('data', d => process.stdout.write(d));
+    let out = '';
+    stream.on('data', d => out += d);
     stream.stderr.on('data', d => process.stderr.write(d));
-    stream.on('close', (code) => {
+    stream.on('close', () => {
+      console.log(out);
       conn.end();
-      process.exit(code || 0);
     });
   });
 }).connect({

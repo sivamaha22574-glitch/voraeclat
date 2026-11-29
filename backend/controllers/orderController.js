@@ -186,7 +186,8 @@ export const createOrder = async (req, res) => {
       utmContent,
       utmTerm,
       customerNotes,
-      createdAt: existing?.createdAt || new Date().toISOString()
+      createdAt: existing?.createdAt ? new Date(existing.createdAt) : new Date(),
+      updatedAt: new Date()
     };
 
     let savedOrder = orderPayload;
